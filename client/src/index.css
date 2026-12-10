@@ -209,3 +209,93 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.peerjs-badge {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px;
+  border: 1px solid #e5e9e5; border-radius: 30px; background: rgba(255,255,255,.72);
+  color: #63806d; font-size: 11px; font-weight: 620;
+}
+.peerjs-badge > span { width: 7px; height: 7px; border-radius: 50%; background: #32a56d; }
+.host-footer { gap: 12px; }
+.host-hint { color: #98a39b; font-size: 10px; }
+.generate-button, .secondary-button, .primary-button {
+  min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 0 12px; border: 1px solid #e4eae5; border-radius: 10px;
+  background: #fff; color: #53665a; font-size: 11px; font-weight: 650;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.generate-button:hover, .secondary-button:hover { border-color: #b7d2c0; background: #f7fbf8; }
+.primary-button { border-color: #198653; background: #198653; color: #fff; }
+.primary-button:hover:not(:disabled) { border-color: #127348; background: #127348; transform: translateY(-1px); }
+.disconnect-button { color: #718078; }
+.disconnect-button svg { color: #a35b5b; }
+.transfer-workspace { width: min(100%, 760px); padding-top: 37px; }
+.transfer-workspace .workspace-hero { margin-bottom: 32px; }
+.transfer-workspace .workspace-hero h1 { font-size: clamp(35px, 6vw, 48px); letter-spacing: -2px; }
+.transfer-workspace .workspace-hero p { max-width: 470px; font-size: 13px; }
+.transfer-panel {
+  margin: 14px 0; padding: clamp(17px, 3vw, 24px); border: 1px solid #e7ece8;
+  border-radius: 18px; background: rgba(255,255,255,.9); box-shadow: 0 9px 30px rgba(32, 63, 41, .035);
+}
+.transfer-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.transfer-panel-heading h2 { margin: 6px 0 0; color: #26372d; font-size: 17px; font-weight: 650; letter-spacing: -.45px; }
+.text-icon-button, .text-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0;
+  background: transparent; color: #688073; font-size: 10px; font-weight: 640;
+}
+.text-icon-button:hover, .text-action:hover { color: #198653; }
+.text-icon-button:disabled { opacity: .4; }
+.clipboard-compose { margin-top: 17px; padding: 12px; border: 1px solid #e7ece8; border-radius: 13px; background: #fbfcfb; }
+.clipboard-compose textarea { width: 100%; min-height: 67px; resize: vertical; border: 0; outline: 0; background: transparent; color: #26372d; font-size: 13px; line-height: 1.55; }
+.clipboard-compose textarea::placeholder { color: #aab4ac; }
+.clipboard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 9px; border-top: 1px solid #edf0ed; }
+.clipboard-history { display: flex; flex-direction: column; gap: 9px; margin-top: 13px; }
+.clipboard-item { padding: 12px 13px; border: 1px solid #edf0ed; border-radius: 12px; background: #fff; }
+.clipboard-item-meta { display: flex; justify-content: space-between; gap: 12px; color: #9aa49c; font-size: 9px; }
+.clipboard-item-meta span:last-child { color: #5f9272; }
+.clipboard-text { overflow-wrap: anywhere; margin: 9px 0; color: #39483e; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+.clipboard-code { overflow: auto; max-height: 240px; margin: 9px 0; padding: 11px; border-radius: 9px; background: #f4f7f4; color: #34443a; font: 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clipboard-item-actions { display: flex; justify-content: flex-end; gap: 14px; }
+.clipboard-empty { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px 10px; color: #98a39b; font-size: 10px; text-align: center; }
+.file-drop-zone { display: flex; flex-direction: column; align-items: center; margin-top: 17px; padding: 23px 15px; border: 1px dashed #d7e3da; border-radius: 14px; background: #fbfdfb; text-align: center; }
+.drop-icon { width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 13px; background: #edf6ef; color: #37845a; }
+.file-drop-zone > strong { color: #425248; font-size: 12px; }
+.file-drop-zone > span:not(.drop-icon) { margin-top: 5px; color: #96a198; font-size: 10px; line-height: 1.5; }
+.file-picker-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
+.selected-files, .download-ready { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 11px; border: 1px solid #e8eee9; border-radius: 12px; background: #fff; }
+.selected-files-summary, .download-ready-info { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.selected-files-summary strong, .download-ready-info strong { overflow: hidden; color: #3a4b40; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.selected-files-summary span, .download-ready-info span { color: #98a39b; font-size: 9px; }
+.transfer-progress-card, .incoming-file-card { margin-top: 12px; padding: 13px; border: 1px solid #e8eee9; border-radius: 12px; background: #fff; }
+.progress-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #4a5b50; font-size: 10px; font-weight: 620; }
+.progress-title > svg { color: #328658; }
+.progress-track { overflow: hidden; height: 6px; margin-top: 11px; border-radius: 10px; background: #edf2ee; }
+.progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #40aa70, #168650); transition: width .18s linear; }
+.progress-details { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; color: #94a097; font-size: 9px; font-variant-numeric: tabular-nums; }
+.incoming-file-card { display: grid; grid-template-columns: 35px minmax(0, 1fr); align-items: center; gap: 10px; }
+.incoming-file-icon, .download-ready-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; background: #eff6f0; color: #42865d; }
+.incoming-file-info { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.incoming-file-info strong { overflow-wrap: anywhere; color: #3c4d42; font-size: 11px; }
+.incoming-file-info span { color: #95a097; font-size: 9px; }
+.incoming-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.executable-warning { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid #f1caca; border-radius: 9px; background: #fff4f4; color: #a52c2c; font-size: 10px; font-weight: 650; line-height: 1.45; }
+.executable-warning svg { flex: 0 0 auto; }
+.incoming-file-card.has-executable-warning { border-color: #efcaca; }
+.incoming-file-card .progress-track, .incoming-file-card .progress-details, .incoming-file-card .cancel-transfer { grid-column: 1 / -1; }
+.cancel-transfer { justify-self: end; margin-top: 2px; color: #a64b4b; }
+.download-ready { border-color: #dcebe0; background: #fbfefb; }
+.download-ready-icon { background: #e8f5eb; }
+.download-button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+.wake-note, .transfer-safety-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; color: #91a096; font-size: 9px; text-align: center; }
+.transfer-safety-note svg, .wake-note svg { flex: 0 0 auto; color: #6fa283; }
+.file-transfer-panel > .inline-error, .clipboard-panel > .inline-error { margin-top: 11px; }
+
+@media (max-width: 520px) {
+  .host-footer { align-items: flex-start; flex-direction: column; }
+  .host-hint { display: none; }
+  .selected-files, .download-ready { flex-wrap: wrap; }
+  .download-ready-info { flex-basis: calc(100% - 65px); }
+  .clipboard-actions { align-items: stretch; }
+  .clipboard-actions > button { flex: 1; padding: 0 8px; }
+  .file-picker-actions { width: 100%; }
+}

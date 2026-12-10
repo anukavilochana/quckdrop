@@ -1,45 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowRight, Camera, CircleHelp, Link2, LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-react';
-import { readPairingFragment } from '../utils/crypto.js';
 
 function parseQrValue(value) {
-  try {
-    const url = new URL(value);
-    const { token, key } = readPairingFragment(url.hash);
-    if (token) return { token, key };
-  } catch {
-    const params = new URLSearchParams(value.startsWith('#') ? value.slice(1) : value);
-    const token = params.get('token') || params.get('t');
-    if (token) return { token, key: params.get('key') || params.get('k') };
+  const url = new URL(value);
+  const code = url.searchParams.get('code');
+  const key = new URLSearchParams(url.hash.slice(1)).get('key');
+  if (!/^\d{6}$/.test(code || '') || !key) {
+    throw new Error('That QR code is not a valid Quickdrop pairing link.');
   }
-  throw new Error('That QR code is not a valid P2P Share pairing code.');
+  return { code, key };
 }
 
 export default function PairingScreen({
   isHost,
   pairing,
-  socketConnected,
   error,
   onPairCode,
   onPairQr,
   onRefresh,
-  onPersistChange,
-  persistLink,
-  linkedCount,
-  onOpenDevices,
 }) {
   const [code, setCode] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
   const [scanError, setScanError] = useState('');
   const [codeBusy, setCodeBusy] = useState(false);
   const [remaining, setRemaining] = useState(30);
-  const scanContainerId = 'p2p-qr-reader';
-  const qrUrl = useMemo(() => {
-    if (!pairing?.token || !pairing?.key) return '';
-    const fragment = new URLSearchParams({ token: pairing.token, key: pairing.key });
-    return `${window.location.origin}${window.location.pathname}#${fragment}`;
-  }, [pairing?.token, pairing?.key]);
+  const scanContainerId = 'quickdrop-qr-reader';
+  const qrUrl = useMemo(() => (
+    pairing?.code && pairing?.key
+      ? `${window.location.origin}/?code=${pairing.code}#key=${encodeURIComponent(pairing.key)}`
+      : ''
+  ), [pairing?.code, pairing?.key]);
 
   useEffect(() => {
     if (!pairing?.expiresAt) return undefined;
@@ -53,22 +44,22 @@ export default function PairingScreen({
     if (!scanOpen) return undefined;
     let active = true;
     let scanner;
-    import('html5-qrcode').then(({ Html5Qrcode }) => {
+    import('html5-qrcode').then(async ({ Html5Qrcode }) => {
       if (!active) return;
       scanner = new Html5Qrcode(scanContainerId);
-      return scanner.start(
+      await scanner.start(
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 240, height: 240 } },
-        (decodedText) => {
+        async (decodedText) => {
           if (!active) return;
           active = false;
-          scanner.stop().catch(() => {});
+          await scanner.stop().catch(() => {});
           setScanOpen(false);
           setScanError('');
           try {
-            onPairQr(parseQrValue(decodedText));
+            await onPairQr(parseQrValue(decodedText));
           } catch (scanFailure) {
-            setScanError(scanFailure.message);
+            setScanError(scanFailure.message || 'Could not join with that QR code.');
           }
         },
         () => {},
@@ -80,18 +71,19 @@ export default function PairingScreen({
     });
     return () => {
       active = false;
-      if (scanner?.isScanning) {
-        scanner.stop().then(() => scanner.clear()).catch(() => {});
-      }
+      if (scanner?.isScanning) scanner.stop().then(() => scanner.clear()).catch(() => {});
     };
   }, [scanOpen, onPairQr]);
 
   const submitCode = async (event) => {
     event.preventDefault();
-    if (!/^\d{6}$/.test(code.replace(/[\s-]/g, ''))) return;
+    const normalizedCode = code.replace(/\D/g, '');
+    if (!/^\d{6}$/.test(normalizedCode)) return;
     setCodeBusy(true);
     try {
-      await onPairCode(code);
+      await onPairCode(normalizedCode);
+    } catch (pairError) {
+      setScanError(pairError.message || 'Could not join with that code.');
     } finally {
       setCodeBusy(false);
     }
@@ -100,14 +92,11 @@ export default function PairingScreen({
   return (
     <main className="pairing-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="P2P Share home">
+        <a className="brand" href="/" aria-label="Quickdrop home">
           <span className="brand-mark"><Link2 size={19} /></span>
           <span>quick<span className="brand-light">drop</span></span>
         </a>
-        <button className="devices-button" type="button" onClick={onOpenDevices}>
-          <span className="connection-dot" />
-          Linked devices{linkedCount ? <span className="device-count">{linkedCount}</span> : null}
-        </button>
+        <span className="peerjs-badge"><span /> Peer-to-peer</span>
       </header>
 
       <section className="pairing-layout">
@@ -125,8 +114,8 @@ export default function PairingScreen({
                   <span className="card-kicker">LINK A DEVICE</span>
                   <h2>Open Quickdrop on your phone</h2>
                 </div>
-                <span className={`socket-state ${socketConnected ? 'online' : ''}`} title={socketConnected ? 'Connected' : 'Connecting'}>
-                  <span /> {socketConnected ? 'Ready' : 'Connecting'}
+                <span className={`socket-state ${pairing ? 'online' : ''}`} title={pairing ? 'Ready to pair' : 'Connecting'}>
+                  <span /> {pairing ? 'Ready' : 'Connecting'}
                 </span>
               </div>
               {qrUrl ? (
@@ -142,17 +131,13 @@ export default function PairingScreen({
               )}
               <div className="host-code">
                 <span className="code-label">OR ENTER THIS CODE ON YOUR PHONE</span>
-                <strong>{pairing?.code || '--- ---'}</strong>
+                <strong>{pairing?.code ? `${pairing.code.slice(0, 3)} - ${pairing.code.slice(3)}` : '--- - ---'}</strong>
                 <span className="code-timer"><span className="timer-dot" /> Refreshes in {remaining}s</span>
               </div>
-              <div className="card-footer">
-                <label className="persist-option">
-                  <input type="checkbox" checked={persistLink} onChange={(event) => onPersistChange(event.target.checked)} />
-                  <span className="custom-check" />
-                  <span>Keep this device linked</span>
-                </label>
-                <button className="icon-button" type="button" onClick={onRefresh} aria-label="Refresh pairing code" title="Refresh code">
-                  <RefreshCw size={17} />
+              <div className="card-footer host-footer">
+                <span className="host-hint">The link expires after 30 seconds.</span>
+                <button className="generate-button" type="button" onClick={onRefresh}>
+                  <RefreshCw size={15} /> Generate New Code
                 </button>
               </div>
             </>
@@ -173,7 +158,7 @@ export default function PairingScreen({
                   <Camera size={19} /> Scan QR code <ArrowRight size={17} />
                 </button>
               )}
-              {scanError && <p className="inline-error">{scanError}</p>}
+              {(scanError || error) && <p className="inline-error" role="alert">{scanError || error}</p>}
               <div className="divider"><span>OR ENTER A CODE</span></div>
               <form className="code-form" onSubmit={submitCode}>
                 <label className="sr-only" htmlFor="pair-code">Six-digit pairing code</label>
@@ -186,23 +171,18 @@ export default function PairingScreen({
                   value={code}
                   onChange={(event) => setCode(event.target.value.replace(/[^\d -]/g, '').slice(0, 7))}
                 />
-                <button type="submit" disabled={code.replace(/\D/g, '').length !== 6 || codeBusy || !socketConnected} aria-label="Submit code">
+                <button type="submit" disabled={code.replace(/\D/g, '').length !== 6 || codeBusy} aria-label="Submit code">
                   {codeBusy ? <LoaderCircle className="spin" size={17} /> : <ArrowRight size={18} />}
                 </button>
               </form>
-              <label className="persist-option guest-persist">
-                <input type="checkbox" checked={persistLink} onChange={(event) => onPersistChange(event.target.checked)} />
-                <span className="custom-check" />
-                <span>Keep this device linked</span>
-              </label>
-              <div className="guest-help"><CircleHelp size={15} /> Pairing codes refresh every 30 seconds.</div>
+              <div className="guest-help"><CircleHelp size={15} /> Manual codes are convenient but less secure than scanning the QR.</div>
             </>
           )}
-          {error && <p className="inline-error" role="alert">{error}</p>}
+          {isHost && error && <p className="inline-error" role="alert">{error}</p>}
         </div>
       </section>
 
-      <footer className="privacy-note"><ShieldCheck size={15} /> End-to-end encrypted. Your keys never leave your devices.</footer>
+      <footer className="privacy-note"><ShieldCheck size={15} /> QR pairing uses a random end-to-end encryption key.</footer>
     </main>
   );
 }

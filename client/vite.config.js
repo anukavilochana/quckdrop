@@ -7,7 +7,6 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const useHttps = env.VITE_HTTPS === 'true';
-  const proxyTarget = env.VITE_SERVER_URL || 'http://localhost:3001';
 
   return {
     plugins: [
@@ -31,18 +30,9 @@ export default defineConfig(({ mode }) => {
             { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
-        // Never let the service worker cache signaling traffic.
-        workbox: { navigateFallbackDenylist: [/^\/socket\.io/, /^\/healthz/] },
       }),
     ].filter(Boolean),
     build: { sourcemap: false },
-    server: {
-      port: 5173,
-      proxy: {
-        '/socket.io': { target: proxyTarget, ws: true, changeOrigin: true },
-        '/healthz': { target: proxyTarget, changeOrigin: true },
-        '/api': { target: proxyTarget, changeOrigin: true },
-      },
-    },
+    server: { port: 5173 },
   };
 });
